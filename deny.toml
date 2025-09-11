@@ -1,0 +1,32 @@
+[advisories]
+db-path = "~/.cargo/advisory-db"
+db-urls = ["https://github.com/rustsec/advisory-db"]
+check-db = true
+check-krate = true
+check-rustsec = true
+check-yanked = true
+ignore = []
+
+[bans]
+deny = []
+skip = []
+allow-multiple-versions = []
+
+[licenses]
+unlicensed = "deny"
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-3-Clause",
+    "ISC",
+    "Unlicense",
+]
+deny = []
+exceptions = []
+copyleft = "deny"
+confidence-threshold = 0.8
+
+[sources]
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+deny-git = []
