@@ -1,0 +1,19 @@
+{
+    "lsp": {
+        "rust-analyzer": {
+            "initialization_options": {
+                "cargo": {
+                    "allFeatures": true
+                },
+                "procMacro": {
+                    "ignored": {
+                        "server": [],
+                        "component": [],
+                        "island": [],
+                        "lazy": []
+                    }
+                }
+            }
+        }
+    }
+}
