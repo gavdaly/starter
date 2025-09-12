@@ -1,14 +1,20 @@
 use crate::components::layout::Layout;
-use crate::screens::{AboutPage, ContactPage, HomePage};
+use crate::screens::AboutPage;
+use crate::screens::ContactPage;
+use crate::screens::HomePage;
+use crate::screens::PrivacyPolicy;
+use crate::screens::TermsOfService;
 use leptos::prelude::*;
-use leptos_meta::MetaTags;
 use leptos_router::{
     components::{Route, Router, Routes},
     StaticSegment,
 };
 
+#[cfg(feature = "ssr")]
+use leptos_meta::MetaTags;
+
 #[component]
-pub(crate) fn App() -> impl IntoView {
+pub fn App() -> impl IntoView {
     view! {
         <Layout>
             <Router>
@@ -17,6 +23,8 @@ pub(crate) fn App() -> impl IntoView {
                         <Route path=StaticSegment("") view=HomePage />
                         <Route path=StaticSegment("about") view=AboutPage />
                         <Route path=StaticSegment("contact") view=ContactPage />
+                        <Route path=StaticSegment("privacy-policy") view=PrivacyPolicy />
+                        <Route path=StaticSegment("terms-of-service") view=TermsOfService />
                     </Routes>
                 </main>
             </Router>
@@ -24,7 +32,8 @@ pub(crate) fn App() -> impl IntoView {
     }
 }
 
-pub(crate) fn shell(options: LeptosOptions) -> impl IntoView {
+#[cfg(feature = "ssr")]
+pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
         <!DOCTYPE html>
         <html lang="en">

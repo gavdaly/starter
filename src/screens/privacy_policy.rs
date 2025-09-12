@@ -1,0 +1,9 @@
+use leptos::prelude::*;
+
+#[component]
+pub fn PrivacyPolicy() -> impl IntoView {
+    view! {
+        <h1>"Privacy Policy"</h1>
+        <p>"This is the privacy policy page."</p>
+    }
+}

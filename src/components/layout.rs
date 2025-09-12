@@ -17,6 +17,10 @@ pub fn Layout(children: Children) -> impl IntoView {
         <main>{children()}</main>
         <footer>
             <p>"© 2023 My Leptos App"</p>
+            <nav>
+                <a href="/privacy-policy">"Privacy Policy"</a>
+                <a href="/terms-of-service">"Terms of Service"</a>
+            </nav>
         </footer>
     }
 }
