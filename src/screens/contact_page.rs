@@ -1,6 +1,5 @@
 use leptos::prelude::*;
 use leptos_meta::Title;
-use leptos_router::ActionForm;
 
 #[server(SubmitContactForm)]
 pub async fn submit_contact_form(
@@ -8,17 +7,19 @@ pub async fn submit_contact_form(
     email: String,
     message: String,
 ) -> Result<(), ServerFnError> {
-    leptos::log!("Contact form submitted:");
-    leptos::log!("Name: {}", name);
-    leptos::log!("Email: {}", email);
-    leptos::log!("Message: {}", message);
+    use tracing::info;
+
+    info!("Contact form submitted:");
+    info!("Name: {name}");
+    info!("Email: {email}");
+    info!("Message: {message}");
 
     Ok(())
 }
 
 #[component]
 pub fn ContactPage() -> impl IntoView {
-    let submit_contact_form_action = create_server_action::<SubmitContactForm>();
+    let submit_contact_form_action = ServerAction::<SubmitContactForm>::new();
     let pending = submit_contact_form_action.pending();
     let value = submit_contact_form_action.value();
 
@@ -29,27 +30,30 @@ pub fn ContactPage() -> impl IntoView {
         <ActionForm action=submit_contact_form_action>
             <div class="form-group">
                 <label for="name">"Name:"</label>
-                <input type="text" id="name" name="name" required/>
+                <input type="text" id="name" name="name" required />
             </div>
             <div class="form-group">
                 <label for="email">"Email:"</label>
-                <input type="email" id="email" name="email" required/>
+                <input type="email" id="email" name="email" required />
             </div>
             <div class="form-group">
                 <label for="message">"Message:"</label>
                 <textarea id="message" name="message" rows="5" required></textarea>
             </div>
-            <button type="submit" disabled=pending>"Send Message"</button>
+            <button type="submit" disabled=pending>
+                "Send Message"
+            </button>
         </ActionForm>
 
         {move || {
-            value.with(|val| {
-                match val {
-                    Some(Ok(_)) => view! { <p>"Message sent successfully!"</p> }.into_view(),
-                    Some(Err(e)) => view! { <p>"Error: " {e.to_string()}</p> }.into_view(),
-                    _ => ().into_view(),
-                }
-            })
+            value
+                .with(|val| {
+                    match val {
+                        Some(Ok(())) => view! { <p>"Message sent successfully!"</p> }.into_any(),
+                        Some(Err(e)) => view! { <p>"Error: " {e.to_string()}</p> }.into_any(),
+                        _ => ().into_any(),
+                    }
+                })
         }}
     }
 }

@@ -1,11 +1,11 @@
 use crate::components::layout::Layout;
 use crate::screens::AboutPage;
 use crate::screens::ContactPage;
+use crate::screens::HallOfFame;
 use crate::screens::HomePage;
 use crate::screens::PrivacyPolicy;
-use crate::screens::TermsOfService;
-use crate::screens::HallOfFame;
 use crate::screens::SecurityPolicy;
+use crate::screens::TermsOfService;
 use leptos::prelude::*;
 use leptos_router::{
     components::{Route, Router, Routes},
