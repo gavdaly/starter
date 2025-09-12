@@ -4,6 +4,8 @@ use crate::screens::ContactPage;
 use crate::screens::HomePage;
 use crate::screens::PrivacyPolicy;
 use crate::screens::TermsOfService;
+use crate::screens::HallOfFame;
+use crate::screens::SecurityPolicy;
 use leptos::prelude::*;
 use leptos_router::{
     components::{Route, Router, Routes},
@@ -25,6 +27,8 @@ pub fn App() -> impl IntoView {
                         <Route path=StaticSegment("contact") view=ContactPage />
                         <Route path=StaticSegment("privacy-policy") view=PrivacyPolicy />
                         <Route path=StaticSegment("terms-of-service") view=TermsOfService />
+                        <Route path=StaticSegment("security/hall-of-fame") view=HallOfFame />
+                        <Route path=StaticSegment("security/policy") view=SecurityPolicy />
                     </Routes>
                 </main>
             </Router>

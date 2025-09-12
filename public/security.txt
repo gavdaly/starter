@@ -1,0 +1,4 @@
+Contact: mailto:[your-security-email@example.com]
+Acknowledgments: https://example.com/security/hall-of-fame
+Policy: https://example.com/security/policy
+Encryption: https://example.com/pgp-key.txt
