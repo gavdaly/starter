@@ -1,0 +1,83 @@
+[
+    {
+        "label": "install-dependencies",
+        "command": "just install-dependencies",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "deny",
+        "command": "just deny",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "lint",
+        "command": "just lint",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "fmt",
+        "command": "just fmt",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "bloat",
+        "command": "just bloat",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "coverage",
+        "command": "just coverage",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "preflight-check",
+        "command": "just preflight-check",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "watch",
+        "command": "just watch",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    },
+    {
+        "label": "build",
+        "command": "just build",
+        "use_new_terminal": true,
+        "reveal": "always",
+        "reveal_target": "dock",
+        "hide": "never",
+        "shell": "system"
+    }
+]
