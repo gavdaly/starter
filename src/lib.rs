@@ -1,3 +1,7 @@
+//! Main library for the Leptos web application.
+//! This module contains the frontend code, including the main application component
+//! and the hydration function for client-side rendering.
+
 pub mod app;
 
 #[cfg(feature = "hydrate")]

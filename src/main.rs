@@ -1,3 +1,7 @@
+//! Main server-side entry point for the Leptos web application.
+//! This module handles the server-side rendering (SSR) and API routing
+//! using Axum, and initializes tracing for structured logging.
+
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
