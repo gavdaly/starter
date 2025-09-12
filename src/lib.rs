@@ -3,6 +3,8 @@
 //! and the hydration function for client-side rendering.
 
 pub mod app;
+pub mod screens;
+pub mod components;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
