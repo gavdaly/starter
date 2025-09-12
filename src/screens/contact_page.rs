@@ -1,11 +1,55 @@
 use leptos::prelude::*;
 use leptos_meta::Title;
+use leptos_router::ActionForm;
+
+#[server(SubmitContactForm)]
+pub async fn submit_contact_form(
+    name: String,
+    email: String,
+    message: String,
+) -> Result<(), ServerFnError> {
+    leptos::log!("Contact form submitted:");
+    leptos::log!("Name: {}", name);
+    leptos::log!("Email: {}", email);
+    leptos::log!("Message: {}", message);
+
+    Ok(())
+}
 
 #[component]
 pub fn ContactPage() -> impl IntoView {
+    let submit_contact_form_action = create_server_action::<SubmitContactForm>();
+    let pending = submit_contact_form_action.pending();
+    let value = submit_contact_form_action.value();
+
     view! {
         <Title text="Contact Us" />
         <h1>"Contact Us"</h1>
-        <p>"This is the contact page."</p>
+        <p>"Please fill out the form below to contact us."</p>
+        <ActionForm action=submit_contact_form_action>
+            <div class="form-group">
+                <label for="name">"Name:"</label>
+                <input type="text" id="name" name="name" required/>
+            </div>
+            <div class="form-group">
+                <label for="email">"Email:"</label>
+                <input type="email" id="email" name="email" required/>
+            </div>
+            <div class="form-group">
+                <label for="message">"Message:"</label>
+                <textarea id="message" name="message" rows="5" required></textarea>
+            </div>
+            <button type="submit" disabled=pending>"Send Message"</button>
+        </ActionForm>
+
+        {move || {
+            value.with(|val| {
+                match val {
+                    Some(Ok(_)) => view! { <p>"Message sent successfully!"</p> }.into_view(),
+                    Some(Err(e)) => view! { <p>"Error: " {e.to_string()}</p> }.into_view(),
+                    _ => ().into_view(),
+                }
+            })
+        }}
     }
 }
