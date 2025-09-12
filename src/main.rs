@@ -3,21 +3,27 @@
 //! using Axum, and initializes tracing for structured logging.
 
 #[cfg(feature = "ssr")]
+mod app;
+
+#[cfg(feature = "ssr")]
+use {
+    axum::Router,
+    leptos::prelude::*,
+    leptos_axum::{generate_route_list, LeptosRoutes},
+    starter::app::*,
+    tracing::{error, info},
+    tracing_subscriber::prelude::*,
+};
+
+#[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
-    use tracing_subscriber::prelude::*;
     tracing_subscriber::registry()
         .with(tracing_subscriber::fmt::layer())
         .with(tracing_subscriber::EnvFilter::from_default_env())
         .init();
 
-    use axum::Router;
-    use leptos::prelude::*;
-    use leptos_axum::{generate_route_list, LeptosRoutes};
-    use starter::app::*;
-    use tracing::info;
-
-    let Some(conf) = get_configuration(None) else {
+    let Ok(conf) = get_configuration(None) else {
         error!("Failed to get configuration");
         std::process::exit(-1)
     };
@@ -34,9 +40,9 @@ async fn main() {
         .fallback(leptos_axum::file_and_error_handler(shell))
         .with_state(leptos_options);
 
-    info!("listening on http://{}", &addr);
+    info!("listening on http://{addr}");
     let Ok(listener) = tokio::net::TcpListener::bind(&addr).await else {
-        error!("Failed to bind to address: {}");
+        error!("Failed to bind to address: {addr}");
         std::process::exit(-2)
     };
     let Ok(_) = axum::serve(listener, app.into_make_service()).await else {

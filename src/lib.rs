@@ -2,9 +2,9 @@
 //! This module contains the frontend code, including the main application component
 //! and the hydration function for client-side rendering.
 
-pub mod app;
-pub mod screens;
-pub mod components;
+pub(crate) mod app;
+pub(crate) mod components;
+pub(crate) mod screens;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
