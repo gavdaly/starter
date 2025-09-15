@@ -3,17 +3,38 @@
 //! using Axum, and initializes tracing for structured logging.
 
 #[cfg(feature = "ssr")]
-mod app;
+mod database;
+#[cfg(feature = "ssr")]
+mod handlers;
+#[cfg(feature = "ssr")]
+mod models;
 
 #[cfg(feature = "ssr")]
 use {
-    axum::Router,
+    crate::database::init_db_pool,
+    axum::{
+        body::Body, extract::FromRef, extract::State, http::Request, response::IntoResponse,
+        routing::post, Router,
+    },
     leptos::prelude::*,
-    leptos_axum::{generate_route_list, LeptosRoutes},
-    starter::app::*,
+    leptos_axum::{handle_server_fns_with_context, LeptosRoutes},
+    starter::app::{shell, App},
     tracing::{error, info},
     tracing_subscriber::prelude::*,
 };
+
+#[cfg(feature = "ssr")]
+#[derive(Clone, Debug)]
+pub struct AppState {
+    pub leptos_options: LeptosOptions,
+}
+
+#[cfg(feature = "ssr")]
+impl FromRef<AppState> for LeptosOptions {
+    fn from_ref(app_state: &AppState) -> LeptosOptions {
+        app_state.leptos_options.clone()
+    }
+}
 
 #[cfg(feature = "ssr")]
 #[tokio::main]
@@ -30,22 +51,45 @@ async fn main() {
     let addr = conf.leptos_options.site_addr;
     let leptos_options = conf.leptos_options;
 
-    let routes = generate_route_list(App);
+    let _ = init_db_pool().await;
 
+    let app_state = AppState {
+        leptos_options: leptos_options.clone(),
+    };
+
+    // Inside main.rs, within the #[cfg(feature = "ssr")] block
+    async fn server_fn_handler(
+        State(app_state): State<AppState>,
+        req: Request<Body>,
+    ) -> impl IntoResponse {
+        handle_server_fns_with_context(
+            move || {
+                provide_context(app_state.leptos_options.clone());
+            },
+            req,
+        )
+        .await
+    }
+
+    // build our application with a route
     let app = Router::new()
-        .leptos_routes(&leptos_options, routes, {
-            let leptos_options = leptos_options.clone();
-            move || shell(leptos_options.clone())
-        })
-        .fallback(leptos_axum::file_and_error_handler(shell))
-        .with_state(leptos_options);
+        .route("/api/{*fn_name}", post(server_fn_handler))
+        .leptos_routes(
+            &app_state,
+            leptos_axum::generate_route_list(App),
+            move || shell(leptos_options.clone()),
+        )
+        .fallback(leptos_axum::file_and_error_handler::<AppState, _>(
+            move |leptos_options| shell(leptos_options),
+        ))
+        .with_state(app_state);
 
     info!("listening on http://{addr}");
     let Ok(listener) = tokio::net::TcpListener::bind(&addr).await else {
         error!("Failed to bind to address: {addr}");
         std::process::exit(-2)
     };
-    let Ok(_) = axum::serve(listener, app.into_make_service()).await else {
+    let Ok(_) = axum::serve(listener, app).await else {
         error!("Failed to start Axum server");
         std::process::exit(-3)
     };
