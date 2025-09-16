@@ -4,16 +4,16 @@
 
 #[cfg(feature = "ssr")]
 use {
-    crate::database::init_db_pool,
     axum::{
         body::Body, extract::FromRef, extract::State, http::Request, response::IntoResponse,
         routing::post, Router,
     },
-    axum_extra::extract::cookie::{Key, SignedCookieJar},
+    axum_extra::extract::cookie::Key,
     leptos::prelude::*,
     leptos_axum::{handle_server_fns_with_context, LeptosRoutes},
     rand::Rng,
     starter::app::{shell, App},
+    starter::database::init_db_pool,
     tracing::{error, info},
     tracing_subscriber::prelude::*,
 };
@@ -60,8 +60,9 @@ async fn main() {
         .map(|secret| Key::from(secret.as_bytes()))
         .unwrap_or_else(|_| {
             let mut rng = rand::thread_rng();
-            let secret: [u8; 64] = rng.gen();
-            Key::from(secret)
+            let mut secret = [0u8; 64];
+            rng.fill(&mut secret);
+            Key::from(&secret)
         });
 
     let app_state = AppState {
@@ -94,8 +95,7 @@ async fn main() {
         .fallback(leptos_axum::file_and_error_handler::<AppState, _>(
             move |leptos_options| shell(leptos_options),
         ))
-        .with_state(app_state)
-        .layer(SignedCookieJar::middleware(session_key));
+        .with_state(app_state);
 
     info!("listening on http://{addr}");
     let Ok(listener) = tokio::net::TcpListener::bind(&addr).await else {

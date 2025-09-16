@@ -28,8 +28,8 @@ tower-http = { version = "0.6.6", features = ["full"], optional = true }
 tokio-util = { version = "0.7.16", optional = true }
 mime_guess = { version = "2.0.5", optional = true }
 uuid = { version = "1.18.1", features = ["v4", "js"], optional = true }
-axum-extra = { version = "0.3", features = ["cookie"], optional = true }
-rand = { version = "0.8", features = ["getrandom"] }
+axum-extra = { version = "0.10.1", features = ["cookie", "cookie-signed"], optional = true }
+rand = { version = "0.8", features = ["getrandom", "std"], optional = true }
 getrandom = { version = "0.2", features = ["js"] }
 
 [dev-dependencies]
@@ -55,6 +55,7 @@ ssr = [
     "dep:mime_guess",
     "dep:axum-extra",
     "dep:uuid",
+    "dep:rand",
     "leptos/ssr",
     "leptos_meta/ssr",
     "leptos_router/ssr",

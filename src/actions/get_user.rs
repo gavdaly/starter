@@ -1,8 +1,7 @@
-use crate::auth::AuthSession;
-use crate::models::User;
+use crate::models::CurrentUser;
 use leptos::prelude::*;
 
 #[server(GetUser)]
-pub async fn get_user(auth_session: AuthSession) -> Result<Option<User>, ServerFnError> {
-    Ok(auth_session.0)
+pub async fn get_user() -> Result<Option<CurrentUser>, ServerFnError> {
+    Ok(None)
 }

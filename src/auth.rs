@@ -1,62 +1,41 @@
 use serde::{Deserialize, Serialize};
 
-use {
-    crate::database::get_db_pool,
-    crate::models::{Session, User},
-    axum::extract::FromRequestParts,
-    axum::http::request::Parts,
-    axum_extra::extract::cookie::CookieJar,
-    leptos::prelude::*,
-    time::OffsetDateTime,
-};
+use crate::models::CurrentUser;
+use axum::extract::FromRequestParts;
+use axum::http::request::Parts;
+use leptos::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AuthSession(pub Option<User>);
+pub struct AuthSession(pub Option<CurrentUser>);
+
+// auth.rs
+use axum::extract::FromRef;
+use axum_extra::extract::cookie::{Key, SignedCookieJar};
 
 impl<S> FromRequestParts<S> for AuthSession
 where
     S: Send + Sync,
+    Key: FromRef<S>,
 {
     type Rejection = AppError;
 
-    async fn from_request_parts(
-        parts: &mut Parts,
-        _state: &S,
-        cookie_jar: CookieJar,
-    ) -> Result<Self, Self::Rejection> {
-        let pool = get_db_pool();
-        let Some(session_token) = cookie_jar.get("session_id") else {
-            return Ok(AuthSession(None));
-        };
-
-        let session_token = session_token.value();
-
-        let Ok(session) = sqlx::query_as::<_, Session>(
-            "SELECT id, user_id, session_token, expires_at, created_at FROM sessions WHERE session_token = ? AND expires_at > ?",
-        )
-        .bind(session_token)
-        .bind(OffsetDateTime::now_utc())
-        .fetch_one(pool)
-        .await else {
-            return Ok(AuthSession(None))
-        };
-
-        let Ok(user) = sqlx::query_as::<_, User>("SELECT id, username FROM users WHERE id = ?")
-            .bind(session.user_id)
-            .fetch_optional(pool)
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
+        let jar: SignedCookieJar<Key> = SignedCookieJar::from_request_parts(parts, state)
             .await
-        else {
-            return Ok(AuthSession(None));
+            .unwrap();
+
+        let user = if let Some(c) = jar.get("session_id") {
+            CurrentUser::get_from_session(c.value()).await
+        } else {
+            None
         };
 
         Ok(AuthSession(user))
     }
 }
 
-#[cfg(feature = "ssr")]
 pub struct AppError(pub ServerFnError);
 
-#[cfg(feature = "ssr")]
 impl axum::response::IntoResponse for AppError {
     fn into_response(self) -> axum::response::Response {
         let msg = match self.0 {

@@ -7,11 +7,13 @@ static DB_POOL: OnceLock<SqlitePool> = OnceLock::new();
 async fn establish_connection() -> SqlitePool {
     dotenvy::dotenv().ok();
     let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    SqlitePoolOptions::new()
+    let pool = SqlitePoolOptions::new()
         .max_connections(5)
         .connect(&database_url)
         .await
-        .expect("Failed to create pool.")
+        .expect("Failed to create pool.");
+    run_migrations(&pool).await;
+    pool
 }
 
 async fn run_migrations(pool: &SqlitePool) {

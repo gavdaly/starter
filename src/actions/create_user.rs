@@ -2,22 +2,15 @@ use crate::models::User;
 use leptos::prelude::*;
 
 #[server(CreateUser)]
-pub async fn create_user(username: String) -> Result<User, ServerFnError> {
+pub async fn create_user(email: String) -> Result<User, ServerFnError> {
     let pool = crate::database::get_db_pool();
 
-    match sqlx::query_as::<_, User>(
-        "INSERT INTO users (username) VALUES (?) RETURNING id, username",
+    sqlx::query_as!(
+        User,
+        "INSERT INTO users (email) VALUES (?) RETURNING id, email",
+        email
     )
-    .bind(username)
     .fetch_one(pool)
     .await
-    {
-        Ok(user) => Ok(user),
-        Err(e) => {
-            eprintln!("Failed to create user: {}", e);
-            Err(ServerFnError::ServerError(
-                "Failed to create user".to_string(),
-            ))
-        }
-    }
+    .map_err(|_e| ServerFnError::ServerError(format!("Error Creating User!")))
 }

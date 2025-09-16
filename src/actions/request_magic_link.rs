@@ -1,39 +1,41 @@
-use crate::models::User;
+use crate::models::Session;
 use leptos::prelude::*;
-use rand;
-use time::{Duration, OffsetDateTime};
 
-#[server(RequestMagicLink)]
-pub async fn request_magic_link(email: String) -> Result<(), ServerFnError> {
+#[server]
+pub async fn request_magic_link(email: String) -> Result<Session, ServerFnError> {
+    use rand;
+    use time::{Duration, OffsetDateTime};
+
     let pool = crate::database::get_db_pool();
     let magic_link_token: i64 = rand::random();
     let expires_at = OffsetDateTime::now_utc() + Duration::hours(1);
 
-    let Ok(user) = sqlx::query_as::<_, User>("SELECT id, email FROM users WHERE email = ?")
-        .bind(email.clone())
-        .fetch_one(pool)
-        .await
-    else {
-        return Err(ServerFnError::ServerError(format!("Could not find email!")));
-    };
-
-    let Ok(_) = sqlx::query!(
-        "INSERT INTO sessions (user_id, session_token, expires_at) VALUES (?, ?, ?)",
-        user.id,
+    let inserted = sqlx::query_as!(
+        Session,
+        r#"
+            INSERT INTO sessions (user_id, session_token, expires_at)
+            SELECT u.id, ?, ?
+            FROM users u
+            WHERE u.email = ?
+            RETURNING
+                id            AS "id!: i64",
+                user_id       AS "user_id!: i64",
+                session_token AS "session_token!: String",
+                expires_at    AS "expires_at!: OffsetDateTime",
+                created_at    AS "created_at!: OffsetDateTime"
+            "#,
+        // bind order matches the ? placeholders above
         magic_link_token,
-        expires_at
+        expires_at,
+        email,
     )
-    .execute(pool)
+    .fetch_optional(pool)
     .await
-    else {
-        return Err(ServerFnError::ServerError(format!(
-            "Failed to create magic link session"
-        )));
-    };
+    .map_err(|e| ServerFnError::ServerError(format!("DB error: {e}")));
 
-    println!(
-        "Magic link for {}: /api/auth-verify?token={}",
-        email, magic_link_token
-    );
-    Ok(())
+    match inserted {
+        Ok(Some(session)) => Ok(session),
+        Ok(None) => Err(ServerFnError::ServerError("Could not find email!".into())),
+        Err(e) => Err(e),
+    }
 }
