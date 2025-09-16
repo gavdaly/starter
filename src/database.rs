@@ -25,8 +25,8 @@ pub fn get_db_pool() -> &'static SqlitePool {
     DB_POOL.get().expect("Pool not initialized")
 }
 
-pub async fn init_db_pool() {
+pub async fn init_db_pool() -> &'static SqlitePool {
     let pool = establish_connection().await;
-    run_migrations(&pool).await;
     DB_POOL.set(pool).expect("Failed to set pool");
+    get_db_pool()
 }

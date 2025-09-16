@@ -6,6 +6,7 @@ use super::screens::HomePage;
 use super::screens::PrivacyPolicy;
 use super::screens::SecurityPolicy;
 use super::screens::TermsOfService;
+use crate::screens::VerifyMagicLinkPage;
 use leptos::prelude::*;
 use leptos_router::{
     components::{Route, Router, Routes},
@@ -22,6 +23,7 @@ pub fn App() -> impl IntoView {
             <Router>
                 <main>
                     <Routes fallback=|| "Page not found.".into_view()>
+                        <Route path=StaticSegment("verify") view=VerifyMagicLinkPage />
                         <Route path=StaticSegment("") view=HomePage />
                         <Route path=StaticSegment("about") view=AboutPage />
                         <Route path=StaticSegment("contact") view=ContactPage />

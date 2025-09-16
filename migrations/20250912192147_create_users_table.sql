@@ -1,0 +1,22 @@
+-- Add migration script here
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE magic_link (
+  id DATETIME PRIMARY KEY DEFAULT CURRENT_TIMESTAMP,
+  user_id INTEGER NOT NULL,
+  secret INTEGER NOT NULL,
+  expires_at DATETIME,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    session_token TEXT NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);

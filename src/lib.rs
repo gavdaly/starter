@@ -2,12 +2,13 @@
 //! This module contains the frontend code, including the main application component
 //! and the hydration function for client-side rendering.
 
+pub mod actions;
 pub mod app;
+pub mod auth;
 pub mod components;
-pub mod screens;
-
-#[cfg(feature = "ssr")]
+pub mod database;
 pub mod models;
+pub mod screens;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
