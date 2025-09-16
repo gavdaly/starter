@@ -2,14 +2,6 @@
 //! This module handles the server-side rendering (SSR) and API routing
 //! using Axum, and initializes tracing for structured logging.
 
-mod auth;
-#[cfg(feature = "ssr")]
-mod database;
-#[cfg(feature = "ssr")]
-mod handlers;
-#[cfg(feature = "ssr")]
-mod models;
-
 #[cfg(feature = "ssr")]
 use {
     crate::database::init_db_pool,

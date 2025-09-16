@@ -4,11 +4,17 @@
 
 pub mod actions;
 pub mod app;
-pub mod auth;
 pub mod components;
-pub mod database;
-pub mod models;
 pub mod screens;
+
+#[cfg(feature = "ssr")]
+pub mod auth;
+
+#[cfg(feature = "ssr")]
+pub mod database;
+
+#[cfg(feature = "ssr")]
+pub mod models;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]

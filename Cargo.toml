@@ -54,6 +54,7 @@ ssr = [
     "dep:tokio-util",
     "dep:mime_guess",
     "dep:axum-extra",
+    "dep:uuid",
     "leptos/ssr",
     "leptos_meta/ssr",
     "leptos_router/ssr",
