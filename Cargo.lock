@@ -2854,18 +2854,28 @@ dependencies = [
 
 [[package]]
 name = "serde"
-version = "1.0.219"
+version = "1.0.225"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f0e2c6ed6606019b4e29e69dbaba95b11854410e5347d525002456dbbb786b6"
+checksum = "fd6c24dee235d0da097043389623fb913daddf92c76e9f5a1db88607a0bcbd1d"
+dependencies = [
+ "serde_core",
+ "serde_derive",
+]
+
+[[package]]
+name = "serde_core"
+version = "1.0.225"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "659356f9a0cb1e529b24c01e43ad2bdf520ec4ceaf83047b83ddcc2251f96383"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.219"
+version = "1.0.225"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0276cf7f2c73365f7157c8123c21cd9a50fbbd844757af28ca1f5925fc2a00"
+checksum = "0ea936adf78b1f766949a4977b91d2f5595825bd6ec079aa9543ad2685fc4516"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2874,14 +2884,15 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.143"
+version = "1.0.145"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d401abef1d108fbd9cbaebc3e46611f4b1021f714a0597a71f41ee463f5f4a5a"
+checksum = "402a6f66d8c709116cf22f558eab210f5a50187f702eb4d7e5ef38d9a7f1c79c"
 dependencies = [
  "itoa",
  "memchr",
  "ryu",
  "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -3170,6 +3181,7 @@ dependencies = [
  "tokio-stream",
  "tracing",
  "url",
+ "uuid",
  "webpki-roots 0.26.11",
 ]
 
@@ -3251,6 +3263,7 @@ dependencies = [
  "thiserror 2.0.16",
  "time 0.3.43",
  "tracing",
+ "uuid",
  "whoami",
 ]
 
@@ -3289,6 +3302,7 @@ dependencies = [
  "thiserror 2.0.16",
  "time 0.3.43",
  "tracing",
+ "uuid",
  "whoami",
 ]
 
@@ -3315,6 +3329,7 @@ dependencies = [
  "time 0.3.43",
  "tracing",
  "url",
+ "uuid",
 ]
 
 [[package]]
@@ -3327,12 +3342,12 @@ checksum = "a8f112729512f8e442d81f95a8a7ddf2b7c6b8a1a6f509a95864142b30cab2d3"
 name = "starter"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "axum",
  "axum-extra",
  "console_error_panic_hook",
  "dotenvy",
  "getrandom 0.2.16",
+ "http 1.3.1",
  "leptos",
  "leptos_axum",
  "leptos_meta",
@@ -3342,6 +3357,7 @@ dependencies = [
  "playwright",
  "rand 0.8.5",
  "serde",
+ "serde_json",
  "sqlx",
  "time 0.3.43",
  "tokio",

@@ -1,3 +1,4 @@
+use crate::error::Result;
 use sqlx::{sqlite::SqlitePoolOptions, SqlitePool};
 use std::env;
 use std::sync::OnceLock;
@@ -16,11 +17,9 @@ async fn establish_connection() -> SqlitePool {
     pool
 }
 
-async fn run_migrations(pool: &SqlitePool) {
-    sqlx::migrate!("./migrations")
-        .run(pool)
-        .await
-        .expect("Failed to run migrations");
+async fn run_migrations(pool: &SqlitePool) -> Result<()> {
+    sqlx::migrate!("./migrations").run(pool).await?;
+    Ok(())
 }
 
 pub fn get_db_pool() -> &'static SqlitePool {

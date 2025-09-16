@@ -1,8 +1,9 @@
 use crate::models::Session;
 use leptos::prelude::*;
+use crate::error::{AppError, Result};
 
 #[server]
-pub async fn request_magic_link(email: String) -> Result<Session, ServerFnError> {
+pub async fn request_magic_link(email: String) -> Result<Session> {
     use rand;
     use time::{Duration, OffsetDateTime};
 
@@ -30,12 +31,10 @@ pub async fn request_magic_link(email: String) -> Result<Session, ServerFnError>
         email,
     )
     .fetch_optional(pool)
-    .await
-    .map_err(|e| ServerFnError::ServerError(format!("DB error: {e}")));
+    .await?;
 
     match inserted {
-        Ok(Some(session)) => Ok(session),
-        Ok(None) => Err(ServerFnError::ServerError("Could not find email!".into())),
-        Err(e) => Err(e),
+        Some(session) => Ok(session),
+        None => Err(AppError::AuthError("Could not find email!".into())),
     }
 }

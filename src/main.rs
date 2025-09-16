@@ -14,6 +14,7 @@ use {
     rand::Rng,
     starter::app::{shell, App},
     starter::database::init_db_pool,
+    starter::error::{AppError, Result},
     tracing::{error, info},
     tracing_subscriber::prelude::*,
 };
@@ -41,20 +42,17 @@ impl FromRef<AppState> for Key {
 
 #[cfg(feature = "ssr")]
 #[tokio::main]
-async fn main() {
+async fn main() -> Result<()> {
     tracing_subscriber::registry()
         .with(tracing_subscriber::fmt::layer())
         .with(tracing_subscriber::EnvFilter::from_default_env())
         .init();
 
-    let Ok(conf) = get_configuration(None) else {
-        error!("Failed to get configuration");
-        std::process::exit(-1)
-    };
+    let conf = get_configuration(None)?;
     let addr = conf.leptos_options.site_addr;
     let leptos_options = conf.leptos_options;
 
-    let _ = init_db_pool().await;
+    init_db_pool().await;
 
     let session_key = std::env::var("SESSION_SECRET")
         .map(|secret| Key::from(secret.as_bytes()))
@@ -70,7 +68,6 @@ async fn main() {
         session_key: session_key.clone(),
     };
 
-    // Inside main.rs, within the #[cfg(feature = "ssr")] block
     async fn server_fn_handler(
         State(app_state): State<AppState>,
         req: Request<Body>,
@@ -98,14 +95,10 @@ async fn main() {
         .with_state(app_state);
 
     info!("listening on http://{addr}");
-    let Ok(listener) = tokio::net::TcpListener::bind(&addr).await else {
-        error!("Failed to bind to address: {addr}");
-        std::process::exit(-2)
-    };
-    let Ok(_) = axum::serve(listener, app).await else {
-        error!("Failed to start Axum server");
-        std::process::exit(-3)
-    };
+    let listener = tokio::net::TcpListener::bind(&addr).await?;
+    axum::serve(listener, app).await?;
+
+    Ok(())
 }
 
 #[cfg(not(feature = "ssr"))]

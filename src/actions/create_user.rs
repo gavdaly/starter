@@ -1,8 +1,9 @@
+use crate::error::{AppError, Result};
 use crate::models::User;
 use leptos::prelude::*;
 
-#[server(CreateUser)]
-pub async fn create_user(email: String) -> Result<User, ServerFnError> {
+#[server]
+pub async fn create_user(email: String) -> Result<User> {
     let pool = crate::database::get_db_pool();
 
     sqlx::query_as!(
@@ -12,5 +13,5 @@ pub async fn create_user(email: String) -> Result<User, ServerFnError> {
     )
     .fetch_one(pool)
     .await
-    .map_err(|_e| ServerFnError::ServerError(format!("Error Creating User!")))
+    .map_err(|e| AppError::SqlxError(e.to_string()))
 }

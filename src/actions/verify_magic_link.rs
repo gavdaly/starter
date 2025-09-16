@@ -1,8 +1,9 @@
+use crate::error::{AppError, Result};
 use crate::models::CurrentUser;
 use leptos::prelude::*;
 
 #[server]
-pub async fn verify_magic_link(token: String) -> Result<CurrentUser, ServerFnError> {
+pub async fn verify_magic_link(token: String) -> Result<CurrentUser> {
     use axum::http::header::HeaderValue;
     use time::OffsetDateTime;
     use uuid::Uuid;
@@ -37,13 +38,11 @@ pub async fn verify_magic_link(token: String) -> Result<CurrentUser, ServerFnErr
         now,
     )
     .fetch_optional(pool)
-    .await
-    .map_err(|e| ServerFnError::ServerError(format!("DB error: {e}")));
+    .await?;
 
     let user = match row {
-        Ok(Some(u)) => u,
-        Ok(None) => return Err(ServerFnError::ServerError("Unauthorized".into())),
-        Err(e) => return Err(e),
+        Some(u) => u,
+        None => return Err(AppError::Unauthorized),
     };
 
     // Set cookie for the rotated session
