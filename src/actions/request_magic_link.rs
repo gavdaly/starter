@@ -1,6 +1,6 @@
+use crate::error::{AppError, Result};
 use crate::models::Session;
 use leptos::prelude::*;
-use crate::error::{AppError, Result};
 
 #[server]
 pub async fn request_magic_link(email: String) -> Result<Session> {

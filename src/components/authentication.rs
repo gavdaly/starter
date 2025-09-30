@@ -7,9 +7,7 @@ pub fn AuthPage() -> impl IntoView {
 
     view! {
         <ActionForm action>
-            <input
-                type="email"
-                placeholder="Your email"            />
+            <input type="email" placeholder="Your email" />
             <button type="submit">"Send Magic Link"</button>
         </ActionForm>
     }

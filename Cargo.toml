@@ -35,8 +35,12 @@ http = "1.3.1"
 serde_json = "1.0.145"
 
 [dev-dependencies]
-playwright = "0.0.20"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+anyhow = "1.0"
+rand = "0.8"
+sqlx = { version = "0.8.6", features = ["runtime-tokio-rustls", "sqlite", "macros", "time"] }
+reqwest = { version = "0.11", features = ["json"] }
+tracing-subscriber = "0.3"
 
 [features]
 hydrate = [

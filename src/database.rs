@@ -13,7 +13,7 @@ async fn establish_connection() -> SqlitePool {
         .connect(&database_url)
         .await
         .expect("Failed to create pool.");
-    run_migrations(&pool).await;
+    let _ = run_migrations(&pool).await;
     pool
 }
 

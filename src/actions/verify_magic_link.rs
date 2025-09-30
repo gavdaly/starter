@@ -1,12 +1,15 @@
 use crate::error::{AppError, Result};
 use crate::models::CurrentUser;
 use leptos::prelude::*;
+use tracing::info;
 
 #[server]
 pub async fn verify_magic_link(token: String) -> Result<CurrentUser> {
     use axum::http::header::HeaderValue;
     use time::OffsetDateTime;
     use uuid::Uuid;
+
+    info!("Verifying magic link with token: {}", token);
 
     let pool = crate::database::get_db_pool();
     let new_session_token = Uuid::new_v4().to_string();
@@ -41,8 +44,14 @@ pub async fn verify_magic_link(token: String) -> Result<CurrentUser> {
     .await?;
 
     let user = match row {
-        Some(u) => u,
-        None => return Err(AppError::Unauthorized),
+        Some(u) => {
+            info!("Found user: {:?}", u);
+            u
+        }
+        None => {
+            info!("User not found for token: {}", token);
+            return Err(AppError::Unauthorized);
+        }
     };
 
     // Set cookie for the rotated session
@@ -55,6 +64,8 @@ pub async fn verify_magic_link(token: String) -> Result<CurrentUser> {
     use_context::<leptos_axum::ResponseOptions>()
         .unwrap()
         .insert_header(axum::http::header::SET_COOKIE, cookie);
+
+    info!("Successfully verified magic link and set cookie.");
 
     Ok(user)
 }

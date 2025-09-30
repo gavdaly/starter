@@ -15,7 +15,7 @@ use {
     starter::app::{shell, App},
     starter::database::init_db_pool,
     starter::error::{AppError, Result},
-    tracing::{error, info},
+    tracing::info,
     tracing_subscriber::prelude::*,
 };
 
@@ -95,6 +95,7 @@ async fn main() -> Result<()> {
         .with_state(app_state);
 
     info!("listening on http://{addr}");
+    info!("Server started");
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     axum::serve(listener, app).await?;
 
